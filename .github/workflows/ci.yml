@@ -1,5 +1,8 @@
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
 jobs:
   # Builds the image that actually ships, rather than running the two npm
   # builds on their own: that also covers the COPY paths and nginx.conf in
@@ -103,3 +106,13 @@ jobs:
           cache-dependency-path: landing/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  # The single check auto-merge waits for: a new job goes in `needs`.
+  gate:
+    needs: [web, api, app, landing]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Philippe-arnd/reusable-workflow-vibecoded/.github/actions/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
