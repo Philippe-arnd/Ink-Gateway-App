@@ -107,9 +107,20 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  security-performance:
+    permissions:
+      contents: read
+      pull-requests: write
+      security-events: write
+    uses: Philippe-arnd/reusable-workflow-vibecoded/.github/workflows/reusable-security-performance.yml@v1
+    with:
+      # No .gitleaks.toml here: the built-in rules. No bundle report either.
+      gitleaks-config-path: ''
+      run-bundle-analysis: false
+
   # The single check auto-merge waits for: a new job goes in `needs`.
   gate:
-    needs: [web, api, app, landing]
+    needs: [web, api, app, landing, security-performance]
     if: always()
     runs-on: ubuntu-latest
     steps:
