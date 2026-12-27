@@ -2,8 +2,7 @@ name: Auto Merge
 
 on:
   workflow_run:
-    workflows:
-      - 'CI'
+    workflows: ['CI']
     types: [completed]
 
 permissions:
@@ -19,17 +18,13 @@ concurrency:
 jobs:
   auto-merge:
     name: Auto Merge
-    # Single CI workflow here, so this must also run on failure — otherwise a
-    # failing Renovate PR would never get an issue filed (check-status re-derives
-    # real state from the checks API regardless of which event triggered this run).
-    if: github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
-    uses: Philippe-arnd/reusable-workflow-vibecoded/.github/workflows/reusable-auto-merge.yml@main
+    # Never for a fork's PR: its branch name is not ours, and this job holds a write token.
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    uses: Philippe-arnd/reusable-workflow-vibecoded/.github/workflows/reusable-auto-merge.yml@v1
     with:
-      required-checks: |
-        web
-        api
-        app
-        landing
+      required-checks: gate
       merge-method: 'squash'
       base-branch: 'main'
       block-label: ''
