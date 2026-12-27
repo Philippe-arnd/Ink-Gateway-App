@@ -118,9 +118,19 @@ jobs:
       gitleaks-config-path: ''
       run-bundle-analysis: false
 
+  # Compares the two sides of a pull request: nothing to compare on a push.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: Philippe-arnd/reusable-workflow-vibecoded/.github/workflows/reusable-dependency-review.yml@v1
+    with:
+      fail-on-severity: high
+
   # The single check auto-merge waits for: a new job goes in `needs`.
   gate:
-    needs: [web, api, app, landing, security-performance]
+    needs: [web, api, app, landing, security-performance, dependency-review]
     if: always()
     runs-on: ubuntu-latest
     steps:
